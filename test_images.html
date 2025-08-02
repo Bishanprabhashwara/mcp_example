@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Display Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .exercise-gif {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 2px solid #28a745;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .recipe-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 10px 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .debug-output {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Image Display Test</h1>
+        
+        <div class="test-section">
+            <h2>Test 1: Direct Image URLs</h2>
+            <p>Testing if images load directly:</p>
+            <img src="https://img.spoonacular.com/recipes/642583-312x231.jpg" alt="Recipe Test" class="recipe-image">
+            <img src="https://v2.exercisedb.io/image/Q9AZhOlJ0QQgJz" alt="Exercise Test" class="exercise-gif">
+        </div>
+
+        <div class="test-section">
+            <h2>Test 2: Regex Pattern Test</h2>
+            <p>Testing the regex pattern with sample content:</p>
+            <div id="regex-test"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 3: API Response Test</h2>
+            <button onclick="testAPI()">Test API Response</button>
+            <div id="api-test"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Debug Output</h2>
+            <div id="debug-output" class="debug-output"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const debugOutput = document.getElementById('debug-output');
+            debugOutput.textContent += message + '\n';
+        }
+
+        // Test 2: Regex Pattern Test
+        function testRegex() {
+            const sampleContent = `Here are some exercises for 'chest':
+
+1. **assisted chest dip (kneeling)**
+   - Body Part: chest
+   - Target: pectorals
+   - Equipment: leverage machine
+   - Demo GIF: https://v2.exercisedb.io/image/Q9AZhOlJ0QQgJz
+
+Here are some recipes for 'pasta':
+
+1. **Farfalle with Peas, Ham and Cream**
+   - Image: https://img.spoonacular.com/recipes/642583-312x231.jpg
+   - Ready in: 30 minutes
+   - Servings: 4`;
+
+            let formatted = sampleContent
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+
+            // Test the regex patterns
+            log('Testing regex patterns...');
+            
+            // Pattern 1
+            formatted = formatted.replace(
+                /- Image: (https?:\/\/[^\s\n]+)/g,
+                '<img src="$1" alt="Recipe Image" class="recipe-image" onerror="this.style.display=\'none\'" loading="lazy">'
+            );
+            
+            formatted = formatted.replace(
+                /- Demo GIF: (https?:\/\/[^\s\n]+)/g,
+                '<img src="$1" alt="Exercise Demo" class="exercise-gif" onerror="this.style.display=\'none\'" loading="lazy">'
+            );
+
+            // Pattern 2 (alternative)
+            formatted = formatted.replace(
+                /Image: (https?:\/\/[^\s\n]+)/g,
+                '<img src="$1" alt="Recipe Image" class="recipe-image" onerror="this.style.display=\'none\'" loading="lazy">'
+            );
+            
+            formatted = formatted.replace(
+                /Demo GIF: (https?:\/\/[^\s\n]+)/g,
+                '<img src="$1" alt="Exercise Demo" class="exercise-gif" onerror="this.style.display=\'none\'" loading="lazy">'
+            );
+
+            document.getElementById('regex-test').innerHTML = formatted;
+            log('Regex test completed. Check the output above.');
+        }
+
+        // Test 3: API Response Test
+        async function testAPI() {
+            try {
+                log('Testing API response...');
+                const response = await fetch('/api/exercises?query=chest');
+                const data = await response.json();
+                
+                log('API Response: ' + JSON.stringify(data, null, 2));
+                
+                let formatted = data.response
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
+
+                // Apply regex patterns
+                formatted = formatted.replace(
+                    /- Image: (https?:\/\/[^\s\n]+)/g,
+                    '<img src="$1" alt="Recipe Image" class="recipe-image" onerror="this.style.display=\'none\'" loading="lazy">'
+                );
+                
+                formatted = formatted.replace(
+                    /- Demo GIF: (https?:\/\/[^\s\n]+)/g,
+                    '<img src="$1" alt="Exercise Demo" class="exercise-gif" onerror="this.style.display=\'none\'" loading="lazy">'
+                );
+
+                document.getElementById('api-test').innerHTML = formatted;
+                log('API test completed.');
+                
+            } catch (error) {
+                log('API Error: ' + error.message);
+            }
+        }
+
+        // Run tests on page load
+        window.onload = function() {
+            log('Page loaded. Running tests...');
+            testRegex();
+        };
+    </script>
+</body>
+</html> 

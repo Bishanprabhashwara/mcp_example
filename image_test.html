@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Direct Image Test</title>
+    <style>
+        .exercise-gif {
+            width: 300px;
+            height: 200px;
+            border: 2px solid #28a745;
+            margin: 10px 0;
+        }
+        .recipe-image {
+            width: 300px;
+            height: 150px;
+            margin: 10px 0;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h1>Direct Image Loading Test</h1>
+    
+    <div class="test-section">
+        <h2>Exercise GIF Test</h2>
+        <p>Testing direct loading of exercise GIF:</p>
+        <img src="https://v2.exercisedb.io/image/Q9AZhOlJ0QQgJz" 
+             alt="Exercise Demo" 
+             class="exercise-gif" 
+             onload="console.log('Exercise GIF loaded successfully')"
+             onerror="console.log('Exercise GIF failed to load')">
+    </div>
+
+    <div class="test-section">
+        <h2>Recipe Image Test</h2>
+        <p>Testing direct loading of recipe image:</p>
+        <img src="https://img.spoonacular.com/recipes/642583-312x231.jpg" 
+             alt="Recipe Image" 
+             class="recipe-image"
+             onload="console.log('Recipe image loaded successfully')"
+             onerror="console.log('Recipe image failed to load')">
+    </div>
+
+    <div class="test-section">
+        <h2>Chat API Test</h2>
+        <button onclick="testChatAPI()">Test Chat API</button>
+        <div id="chat-result"></div>
+    </div>
+
+    <script>
+        async function testChatAPI() {
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: 'Show me chest exercises' })
+                });
+
+                const data = await response.json();
+                console.log('Chat API Response:', data);
+
+                // Test the regex on the actual response
+                let formatted = data.response
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
+
+                // Apply our regex patterns
+                formatted = formatted.replace(
+                    /- Image: (https?:\/\/[^\s\n]+)/g,
+                    '<br><img src="$1" alt="Recipe Image" class="recipe-image" onerror="this.style.display=\'none\'" loading="lazy">'
+                );
+                
+                formatted = formatted.replace(
+                    /- Demo GIF: (https?:\/\/[^\s\n]+)/g,
+                    '<br><img src="$1" alt="Exercise Demo" class="exercise-gif" onerror="this.style.display=\'none\'" loading="lazy">'
+                );
+
+                console.log('Formatted content:', formatted);
+                document.getElementById('chat-result').innerHTML = formatted;
+
+            } catch (error) {
+                console.error('Error testing chat API:', error);
+            }
+        }
+    </script>
+</body>
+</html> 

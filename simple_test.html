@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Regex Test</title>
+    <style>
+        .exercise-gif {
+            width: 300px;
+            height: 200px;
+            border: 2px solid #28a745;
+            margin: 10px 0;
+        }
+        .recipe-image {
+            width: 300px;
+            height: 150px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Regex Test</h1>
+    <div id="output"></div>
+
+    <script>
+        // Test content that matches our API response
+        const testContent = `Here are some exercises for 'chest':
+
+1. **assisted chest dip (kneeling)**
+   - Body Part: chest
+   - Target: pectorals
+   - Equipment: leverage machine
+   - Demo GIF: https://v2.exercisedb.io/image/Q9AZhOlJ0QQgJz
+
+Here are some recipes for 'pasta':
+
+1. **Farfalle with Peas, Ham and Cream**
+   - Image: https://img.spoonacular.com/recipes/642583-312x231.jpg
+   - Ready in: 30 minutes
+   - Servings: 4`;
+
+        console.log('Original content:', testContent);
+
+        let formatted = testContent
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br>');
+
+        console.log('After markdown formatting:', formatted);
+
+        // Apply our regex patterns
+        formatted = formatted.replace(
+            /- Image: (https?:\/\/[^\s\n]+)/g,
+            '<img src="$1" alt="Recipe Image" class="recipe-image" onerror="this.style.display=\'none\'" loading="lazy">'
+        );
+        
+        formatted = formatted.replace(
+            /- Demo GIF: (https?:\/\/[^\s\n]+)/g,
+            '<img src="$1" alt="Exercise Demo" class="exercise-gif" onerror="this.style.display=\'none\'" loading="lazy">'
+        );
+
+        console.log('After image regex:', formatted);
+
+        // Alternative patterns
+        formatted = formatted.replace(
+            /Image: (https?:\/\/[^\s\n]+)/g,
+            '<img src="$1" alt="Recipe Image" class="recipe-image" onerror="this.style.display=\'none\'" loading="lazy">'
+        );
+        
+        formatted = formatted.replace(
+            /Demo GIF: (https?:\/\/[^\s\n]+)/g,
+            '<img src="$1" alt="Exercise Demo" class="exercise-gif" onerror="this.style.display=\'none\'" loading="lazy">'
+        );
+
+        console.log('After alternative regex:', formatted);
+
+        // Specific patterns
+        formatted = formatted.replace(
+            /- Image: (https:\/\/img\.spoonacular\.com\/[^\s\n]+)/g,
+            '<img src="$1" alt="Recipe Image" class="recipe-image" onerror="this.style.display=\'none\'" loading="lazy">'
+        );
+        
+        formatted = formatted.replace(
+            /- Demo GIF: (https:\/\/v2\.exercisedb\.io\/[^\s\n]+)/g,
+            '<img src="$1" alt="Exercise Demo" class="exercise-gif" onerror="this.style.display=\'none\'" loading="lazy">'
+        );
+
+        console.log('Final formatted content:', formatted);
+
+        document.getElementById('output').innerHTML = formatted;
+    </script>
+</body>
+</html> 
