@@ -8,7 +8,7 @@ class Config:
     RAPIDAPI_KEY = "b042c00903msh452f8d9988255e5p1267c1jsne1994e647932"
     RAPIDAPI_HOST = "exercisedb.p.rapidapi.com"
     SPOONACULAR_API_KEY = "5f60f152f40340f7a70451d8016de78a"
-    GOOGLE_API_KEY = "AIzaSyCFIyqFFrWbIyJd0W1nbjWkoXwRSp7ObLA"
+    GOOGLE_API_KEY = "A"
     
     # Flask Configuration
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
